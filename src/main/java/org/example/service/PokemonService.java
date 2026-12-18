@@ -15,11 +15,11 @@ import java.util.Optional;
 public class PokemonService {
 
     private final PokemonRepository pokemonRepository; // Declaramos la variable del repositorio de Pokémon
-    private final AdestradorRepository adestradorRepository; // para la practica :v
+    // private final AdestradorRepository adestradorRepository; // para la practica :v
     @Autowired // Inyectamos la dependencia del repositorio a través del constructor
     public PokemonService(PokemonRepository pokemonRepository, AdestradorRepository adestradorRepository) {
         this.pokemonRepository = pokemonRepository;
-        this.adestradorRepository = adestradorRepository; // para la practica :v
+        // this.adestradorRepository = adestradorRepository; // se quita
     }
 
     // CREAR O GUARDAR POKEMON
@@ -31,7 +31,7 @@ public class PokemonService {
     public List<Pokemon> list() {
         return pokemonRepository.findAll(); // Recupera y devuelve todos los Pokémon de MongoDB
     }
-    // BUSCAR POKEMON POR ID
+    // BUSCAR POKEMON POR ID  - "Aceptando o id dun pokémon devolver info do pokémon usando tan so o repository de Pokémon"
     public Optional<Pokemon> getById(String idBuscado) {
         return pokemonRepository.findById(idBuscado); // Devuelve un Optional con la búsqueda
     }
@@ -77,17 +77,22 @@ public class PokemonService {
     // CREAR SIMULTÁNEAMENTE POKÉMON Y ADESTRADOR MEDIANTE DTO
     public PokemonAdestradorDTO crearPokemonYAdestrador(PokemonAdestradorDTO dtoEntrante) {
 
-        Adestrador entrenadorGuardado = adestradorRepository.save(dtoEntrante.getAdestrador()); // Guarda el entrenador en MongoDB y genera su ID
+        Adestrador entrenadorEnDTO = dtoEntrante.getAdestrador();
+       // Adestrador entrenadorGuardado = adestradorRepository.save(dtoEntrante.getAdestrador()); // Guarda el entrenador en MongoDB y genera su ID
 
-        dtoEntrante.getPokemon().setIdAdestrador(entrenadorGuardado.getId()); // Enlaza el ID del entrenador dentro del Pokémon
+        if (entrenadorEnDTO != null && entrenadorEnDTO.getId() != null){
+            dtoEntrante.getPokemon().setIdAdestrador(entrenadorEnDTO.getId());
+        }
+
+        //dtoEntrante.getPokemon().setIdAdestrador(entrenadorGuardado.getId()); // Enlaza el ID del entrenador dentro del Pokémon
 
         Pokemon pokemonGuardado = pokemonRepository.save(dtoEntrante.getPokemon()); // Guarda el Pokémon ya enlazado en MongoDB
 
-        return new PokemonAdestradorDTO(pokemonGuardado, entrenadorGuardado); // Devuelve un DTO con los dos objetos guardados
+        return new PokemonAdestradorDTO(pokemonGuardado, entrenadorEnDTO); // Devuelve un DTO con los dos objetos guardados
     }
 
     // OBTENER ADESTRADOR A PARTIR DEL ID DEL POKÉMON
-    public Optional<Adestrador> obtenerAdestradorDePokemon(String idPokemon) {
+    public Optional<String> obtenerAdestradorDePokemon(String idPokemon) {
 
         Optional<Pokemon> cajaPokemon = pokemonRepository.findById(idPokemon); // Busca el Pokémon en MongoDB
 
@@ -95,11 +100,17 @@ public class PokemonService {
 
             String idEntrenador = cajaPokemon.get().getIdAdestrador(); // Extrae el ID del entrenador
 
-            return adestradorRepository.findById(idEntrenador); // Busca y devuelve al entrenador desde MongoDB
+            return Optional.of(idEntrenador);
+
+            //return adestradorRepository.findById(idEntrenador); // Busca y devuelve al entrenador desde MongoDB
 
         } else {
             return Optional.empty(); // Devuelve un Optional vacío si no existe el Pokémon o no tiene entrenador
         }
 
+    }
+    // OBTENER POKEMON A TRAVES DE LA ID DE UN ADESTRADOR
+    public List<Pokemon> obtenerPokemonesDeAdestrador(String idAdestrador) {
+        return pokemonRepository.findByIdAdestrador(idAdestrador);
     }
 }

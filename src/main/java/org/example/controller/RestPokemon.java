@@ -42,7 +42,7 @@ public class RestPokemon {
         return pokemonService.list(); // Recupera todos los Pokémon registrados
     }
 
-    // BUSCAR POKEMON POR ID
+    // BUSCAR POKEMON POR ID -
     @Operation(summary = "Obtener pokemon por ID")
     @GetMapping("/{id}")
     public ResponseEntity<Pokemon> obtenerPokemonPorId(@PathVariable String id) {
@@ -97,12 +97,13 @@ public class RestPokemon {
         return ResponseEntity.ok(guardado); // Devuelve HTTP 200 OK con el DTO guardado
     }
 
-    // OBTENER ADESTRADOR A PARTIR DEL ID DEL POKÉMON
+    //  OBTENER INFO DEL ADESTRADOR A PARTIR DEL ID DEL POKÉMON
     @Operation(summary = "Obtener información del Adestrador a partir del ID del Pokémon")
     @GetMapping("/{id}/adestrador")
-    public ResponseEntity<Adestrador> obtenerAdestradorDePokemon(@PathVariable String id) {
+    //public ResponseEntity<Adestrador> obtenerAdestradorDePokemon(@PathVariable String id) {
+    public ResponseEntity<String> obtenerAdestradorDePokemon(@PathVariable("id") String idPokemon) {
 
-        Optional<Adestrador> cajaOpt = pokemonService.obtenerAdestradorDePokemon(id); // Busca el entrenador asociado al Pokémon
+        Optional<String> cajaOpt = pokemonService.obtenerAdestradorDePokemon(idPokemon); // Busca el entrenador asociado al Pokémon
 
         if (cajaOpt.isPresent()) { // Comprueba si se encontró al entrenador
 
@@ -112,6 +113,16 @@ public class RestPokemon {
             return ResponseEntity.notFound().build(); // Devuelve HTTP 404 si no existe el Pokémon o no tiene entrenador
         }
 
+    }
+
+
+    // OBTENER LOS POKÉMONES DE UN ADESTRADOR
+    @GetMapping("/adestrador/{idAdestrador}")
+    public ResponseEntity<List<Pokemon>> obtenerPokemonesDeAdestrador(@PathVariable("idAdestrador") String idAdestrador) {
+
+        List<Pokemon> listaPokemones = pokemonService.obtenerPokemonesDeAdestrador(idAdestrador); // Busca los Pokémon asociados al entrenador
+
+        return ResponseEntity.ok(listaPokemones); // Devuelve HTTP 200 OK con la lista de Pokémon
     }
 
 }
